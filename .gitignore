@@ -58,9 +58,3 @@ pids
 
 # Diagnostic reports (https://nodejs.org/api/report.html)
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
-
-# Mongo files
-/mongo
-/mongo/diagnostic.data
-/mongo/journal
-/mongo/*
