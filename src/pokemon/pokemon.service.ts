@@ -12,10 +12,10 @@ import { InjectModel } from '@nestjs/mongoose';
 
 interface MongoDuplicateKeyError {
   code: 11000;
-  keyValue: Record<string, unknown>;
+  keyValue: Record<string, any>;
 }
 
-function isDuplicateKeyError(error: unknown): error is MongoDuplicateKeyError {
+function isDuplicateKeyError(error: any): error is MongoDuplicateKeyError {
   return (
     typeof error === 'object' &&
     error !== null &&
@@ -37,16 +37,8 @@ export class PokemonService {
     try {
       const pokemon = await this.pokemonModel.create(createPokemonDto);
       return pokemon;
-    } catch (error: unknown) {
-      if (isDuplicateKeyError(error)) {
-        throw new BadRequestException(
-          `Pokemon exists in db ${JSON.stringify(error.keyValue)}`,
-        );
-      } else {
-        throw new InternalServerErrorException(
-          `Can't create Pokemon, review logs`,
-        );
-      }
+    } catch (error) {
+      this.handleExceptions(error);
     }
   }
 
@@ -80,11 +72,35 @@ export class PokemonService {
     return pokemon;
   }
 
-  async update(id: string, updatePokemonDto: UpdatePokemonDto) {
-    return `This action updates a #${id} pokemon`;
+  async update(term: string, updatePokemonDto: UpdatePokemonDto) {
+    const pokemon = await this.findOne(term);
+
+    if (updatePokemonDto.name) {
+      updatePokemonDto.name = updatePokemonDto.name.toLowerCase();
+    }
+
+    try {
+      await pokemon.updateOne(updatePokemonDto);
+
+      return { ...pokemon.toJSON(), ...updatePokemonDto };
+    } catch (error) {
+      this.handleExceptions(error);
+    }
   }
 
   remove(id: number) {
     return `This action removes a #${id} pokemon`;
+  }
+
+  private handleExceptions(error: any) {
+    if (isDuplicateKeyError(error)) {
+      throw new BadRequestException(
+        `Pokemon exists in db ${JSON.stringify(error.keyValue)}`,
+      );
+    } else {
+      throw new InternalServerErrorException(
+        `Can't update Pokemon, review logs`,
+      );
+    }
   }
 }
