@@ -23,7 +23,17 @@ nmp i -g @nestjs/cli
 docker-compose up -d
 ```
 
-5. Rebuild DB with seed
+5. Clone `.env.template` and rename to `.env`
+
+6. Fill env variables en `.env` file
+
+7. Run the app in dev:
+
+```
+yarn start dev
+```
+
+8. Rebuild DB with seed
 
 ```
 http://localhost:3000/api/v2/seed

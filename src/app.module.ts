@@ -7,11 +7,13 @@ import { CommonModule } from './common/common.module.js';
 import { SeedModule } from './seed/seed.module.js';
 import { ConfigModule } from '@nestjs/config';
 import { EnvConfig } from './config/app.config.js';
+import { JoiValidationSchema } from './config/joi.validation.js';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       load: [EnvConfig],
+      validationSchema: JoiValidationSchema,
     }),
     ServeStaticModule.forRoot({
       rootPath: join(import.meta.dirname, '..', 'public'),
