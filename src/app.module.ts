@@ -5,13 +5,18 @@ import { PokemonModule } from './pokemon/pokemon.module.js';
 import { MongooseModule } from '@nestjs/mongoose';
 import { CommonModule } from './common/common.module.js';
 import { SeedModule } from './seed/seed.module.js';
+import { ConfigModule } from '@nestjs/config';
+import { EnvConfig } from './config/app.config.js';
 
 @Module({
   imports: [
+    ConfigModule.forRoot({
+      load: [EnvConfig],
+    }),
     ServeStaticModule.forRoot({
       rootPath: join(import.meta.dirname, '..', 'public'),
     }),
-    MongooseModule.forRoot('mongodb://localhost:27017/nest-pokemon'),
+    MongooseModule.forRoot(process.env.MONGODB || ''),
     PokemonModule,
     CommonModule,
     SeedModule,
