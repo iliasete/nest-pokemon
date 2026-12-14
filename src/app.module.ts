@@ -33,4 +33,10 @@ import { JoiValidationSchema } from './config/joi.validation.js';
   controllers: [],
   providers: [],
 })
-export class AppModule {}
+export class AppModule {
+  constructor(private configService: ConfigService) {
+    console.log('*** DB', configService.get('MONGODB'));
+    console.log('*** PORT', configService.get('PORT'));
+    console.log('*** DEFAULT_LIMIT', configService.get('DEFAULT_LIMIT'));
+  }
+}
